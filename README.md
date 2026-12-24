@@ -2,7 +2,18 @@
 
 Twiggy Genie is a food-ordering backend (Twiggy Commerce API), a remote MCP server that exposes it as 8 typed tools, and Genie, Twiggy's own chat agent that uses those same MCP tools. You can say *"order something spicy under ₹300 that arrives in 30 minutes, no peanuts, I'm vegetarian"* in Claude Desktop, Cursor, MCP Inspector or the Genie web app. The order respects your diet and allergies, shows a preview, and is placed only after you say yes. Those rules are enforced in code, not just in the prompt.
 
-**Live:** `https://twiggy-genie-dlap.onrender.com` · **MCP endpoint:** `https://twiggy-genie-dlap.onrender.com/mcp` · **Design:** [ARCHITECTURE.md](ARCHITECTURE.md)
+## Live demo
+
+| | |
+|---|---|
+| **Web app (Genie)** | https://twiggy-genie-dlap.onrender.com |
+| **MCP endpoint** | `https://twiggy-genie-dlap.onrender.com/mcp` |
+| **Test token for automated tests** | `curl -X POST https://twiggy-genie-dlap.onrender.com/api/eval/token -H 'content-type: application/json' -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'` |
+| **Health** | https://twiggy-genie-dlap.onrender.com/health/ready |
+| **Demo login** | `demo.veg@twiggy.app` / `twiggy-demo-123` (more below) |
+| **Design** | [ARCHITECTURE.md](ARCHITECTURE.md) · **Tests** [TESTING.md](TESTING.md) |
+
+Hosted on Render's free tier with Neon Postgres. If the app has been idle, the first request can take up to a minute while it wakes.
 
 ---
 
