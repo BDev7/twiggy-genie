@@ -1,0 +1,21 @@
+# One web service serves the API, the MCP endpoint (/mcp) and the Genie web app.
+# Database: a free Neon or Supabase Postgres; paste its URL as DATABASE_URL.
+services:
+  - type: web
+    name: twiggy-genie
+    runtime: docker
+    plan: free
+    healthCheckPath: /health/ready
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_SSL
+        value: "true"
+      - key: LLM_API_KEY
+        sync: false
+      - key: LLM_BASE_URL
+        value: https://generativelanguage.googleapis.com/v1beta/openai/
+      - key: LLM_MODEL
+        value: gemini-3.5-flash-lite
+      - key: DEMO_PASSWORD
+        sync: false

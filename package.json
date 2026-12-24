@@ -1,0 +1,16 @@
+{
+  "name": "twiggy-genie",
+  "private": true,
+  "description": "Twiggy commerce API + remote MCP server + Genie ordering agent",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "setup": "npm ci --prefix server && npm ci --prefix web",
+    "build": "npm --prefix web run build && npm --prefix server run build",
+    "start": "node server/dist/main.js",
+    "dev:server": "npm --prefix server run dev",
+    "dev:web": "npm --prefix web run dev",
+    "test": "npm --prefix server test",
+    "lint": "npm --prefix server run lint",
+    "eval": "node evals/run-evals.mjs"
+  }
+}
