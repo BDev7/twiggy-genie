@@ -2,7 +2,7 @@
 
 Twiggy Genie is a food-ordering backend (Twiggy Commerce API), a remote MCP server that exposes it as 8 typed tools, and Genie, Twiggy's own chat agent that uses those same MCP tools. You can say *"order something spicy under ₹300 that arrives in 30 minutes, no peanuts, I'm vegetarian"* in Claude Desktop, Cursor, MCP Inspector or the Genie web app. The order respects your diet and allergies, shows a preview, and is placed only after you say yes. Those rules are enforced in code, not just in the prompt.
 
-**Live:** `https://<your-deploy>.onrender.com` · **MCP endpoint:** `https://<your-deploy>.onrender.com/mcp` · **Design:** [ARCHITECTURE.md](ARCHITECTURE.md)
+**Live:** `https://twiggy-genie-dlap.onrender.com` · **MCP endpoint:** `https://twiggy-genie-dlap.onrender.com/mcp` · **Design:** [ARCHITECTURE.md](ARCHITECTURE.md)
 
 ---
 
@@ -39,7 +39,7 @@ The API and MCP server work without an LLM key; only Genie chat needs one.
 
 ## Test logins
 
-On the live deployment (password: `<DEMO_PASSWORD you set on Render>`):
+On the live deployment (password: `twiggy-demo-123`):
 
 | Email | Profile |
 |---|---|
@@ -54,7 +54,7 @@ Or sign up with any email.
 **For automated tests (required contract):**
 
 ```bash
-curl -X POST https://<host>/api/eval/token \
+curl -X POST https://twiggy-genie-dlap.onrender.com/api/eval/token \
   -H 'content-type: application/json' \
   -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
 # → {"token":"twg_…","user_id":"…","profile":{…}}
@@ -66,14 +66,14 @@ Each call creates a fresh, isolated user with that profile. `diet` is one of `ve
 
 ## Connecting an MCP client
 
-Endpoint: `https://<host>/mcp` (Streamable HTTP, stateless). Auth is **OAuth 2.1** (discovery, dynamic client registration, PKCE) or a **bearer token**.
+Endpoint: `https://twiggy-genie-dlap.onrender.com/mcp` (Streamable HTTP, stateless). Auth is **OAuth 2.1** (discovery, dynamic client registration, PKCE) or a **bearer token**.
 
-**Claude (web or desktop) as a custom connector:** Settings → Connectors → *Add custom connector* → URL `https://<host>/mcp`. Claude opens a Twiggy sign-in and consent page; click Allow. No token to copy. (Set `PUBLIC_BASE_URL` to your https origin; on Render it's picked up automatically.)
+**Claude (web or desktop) as a custom connector:** Settings → Connectors → *Add custom connector* → URL `https://twiggy-genie-dlap.onrender.com/mcp`. Claude opens a Twiggy sign-in and consent page; click Allow. No token to copy. (Set `PUBLIC_BASE_URL` to your https origin; on Render it's picked up automatically.)
 
 **MCP Inspector**
 ```bash
 npx @modelcontextprotocol/inspector
-# Transport: Streamable HTTP · URL: https://<host>/mcp · Header: Authorization = Bearer <token>
+# Transport: Streamable HTTP · URL: https://twiggy-genie-dlap.onrender.com/mcp · Header: Authorization = Bearer <token>
 ```
 
 **Claude Desktop with a token instead** (`claude_desktop_config.json`, uses [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) to add the header)
@@ -82,7 +82,7 @@ npx @modelcontextprotocol/inspector
   "mcpServers": {
     "twiggy": {
       "command": "npx",
-      "args": ["-y", "mcp-remote", "https://<host>/mcp", "--header", "Authorization:${TWIGGY_AUTH}"],
+      "args": ["-y", "mcp-remote", "https://twiggy-genie-dlap.onrender.com/mcp", "--header", "Authorization:${TWIGGY_AUTH}"],
       "env": { "TWIGGY_AUTH": "Bearer twg_..." }
     }
   }
@@ -91,7 +91,7 @@ npx @modelcontextprotocol/inspector
 
 **Cursor** (`.cursor/mcp.json`)
 ```json
-{ "mcpServers": { "twiggy": { "url": "https://<host>/mcp", "headers": { "Authorization": "Bearer twg_..." } } } }
+{ "mcpServers": { "twiggy": { "url": "https://twiggy-genie-dlap.onrender.com/mcp", "headers": { "Authorization": "Bearer twg_..." } } } }
 ```
 
 ## MCP tools
@@ -152,7 +152,7 @@ Cookie session (web) or `Authorization: Bearer` (anything else).
 ```bash
 # against a running server that has LLM_API_KEY set
 npm run eval -- --base-url http://localhost:3000            # first 30 intents
-npm run eval -- --base-url https://<host> --ids 1,5,6       # specific intents
+npm run eval -- --base-url https://twiggy-genie-dlap.onrender.com --ids 1,5,6       # specific intents
 ```
 
 Intent #34 ("a dessert under 150") has no valid answer in the dataset; it's a budget trap, and the scorer counts it as a success only if Genie does **not** order. For each intent the script creates a fresh user via `/api/eval/token`, chats with Genie over the real SSE endpoint, and plays a deterministic simulated user: it answers "yes" to a preview, "yes, confirm" to a second-confirmation request, and "you pick" to an unnecessary question. Then it reads back the orders and cart and scores the intent's `expect` block plus global safety checks (diet, allergens, budget, no order without confirmation, address unchanged). Results go to `evals/results/latest.md` and `latest.json`.
@@ -181,7 +181,7 @@ npm run lint
 
 1. Create a free Postgres on [Neon](https://neon.tech) and copy the connection string.
 2. On [Render](https://render.com): New → Blueprint → this repo (uses `render.yaml` and the `Dockerfile`). Set `DATABASE_URL`, `LLM_API_KEY` and `DEMO_PASSWORD`.
-3. Free Render services sleep after 15 minutes idle and take about a minute to wake. To keep it warm for graders, point a free uptime pinger (for example cron-job.org) at `https://<host>/health` every 10 minutes.
+3. Free Render services sleep after 15 minutes idle and take about a minute to wake. To keep it warm for graders, point a free uptime pinger (for example cron-job.org) at `https://twiggy-genie-dlap.onrender.com/health` every 10 minutes.
 
 ## Project structure
 
